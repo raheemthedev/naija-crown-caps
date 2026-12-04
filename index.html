@@ -169,12 +169,14 @@ footer a { color: inherit; }
 const BRANDS = [["Coca-Cola", 318], ["Guinness & Malta Guinness", 187], ["Star", 115], ["Gulder", 92], ["Fanta", 85], ["Maltina", 55], ["Schweppes", 53], ["Mirinda", 44], ["7Up", 43], ["Legend", 39], ["Harp", 36], ["Sprite", 36], ["Limca", 35], ["Pepsi", 35], ["Gold (various)", 28], ["33 Export", 24], ["Lagos Lager", 24], ["Malta (other)", 23], ["Hi-Malt", 22], ["Fayrouz", 21], ["Trophy", 19], ["Grand Malt", 18], ["Maltonic", 17], ["Mountain Dew", 16], ["Maltex", 15], ["Gordon's Spark", 14], ["Premium (various)", 14], ["Dubic Malt", 12], ["Hero", 12], ["More", 12], ["Turbo King", 12], ["Tusk", 11], ["Amstel Malta", 10], ["Krest", 10], ["Orijin", 10], ["Satzenbrau", 10], ["Wilfort", 10], ["Goldberg", 9], ["Kronenbourg", 9], ["Eagle Stout", 7], ["Champion", 6], ["Top", 6], ["Crush", 5], ["Savanna", 5], ["Smirnoff Ice", 5], ["Teem", 5], ["Castle", 3], ["Life", 2], ["Other", 237]];
 const slug = s => "b-" + s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const bySlug = Object.fromEntries(BRANDS.map(([b]) => [slug(b), b]));
+const TOTAL = BRANDS.reduce((s, [, n]) => s + n, 0);
+let done = false;
 let caps = [], brand = null, q = "", visible = [], cur = -1;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function chips() {
-  const all = `<button class="chip" data-b="" aria-pressed="${!brand}">All<span>${caps.length || 1836}</span></button>`;
+  const all = `<button class="chip" data-b="" aria-pressed="${!brand}">All<span>${TOTAL}</span></button>`;
   $("chips").innerHTML = all + BRANDS.map(([b, n]) =>
     `<button class="chip" data-b="${esc(b)}" aria-pressed="${brand === b}">${esc(b)}<span>${n}</span></button>`).join("");
 }
@@ -183,7 +185,7 @@ function render() {
   visible = caps.filter(c => (!brand || c.b === brand) &&
     words.every(w => (c.t + " " + c.b + " " + c.p + " " + c.d).toLowerCase().includes(w)));
   $("count").textContent = `${visible.length.toLocaleString()} caps`;
-  if (!visible.length) { $("grid").innerHTML = caps.length ? `<p class="empty">No caps match “${esc(q)}”. Try a shorter word.</p>` : `<p class="loading">Loading caps…</p>`; return; }
+  if (!visible.length) { $("grid").innerHTML = done ?`<p class="empty">No caps match “${esc(q)}”. Try a shorter word.</p>` : `<p class="loading">Loading caps…</p>`; return; }
   const groups = new Map();
   visible.forEach((c, i) => { if (!groups.has(c.b)) groups.set(c.b, []); groups.get(c.b).push(i); });
   let html = "";
@@ -224,7 +226,7 @@ chips();
 const parts = [];
 Promise.all([1, 2, 3, 4].map((n, k) => fetch(`data/caps-${n}.json`).then(r => r.json()).then(d => {
   parts[k] = d; caps = parts.flat().filter(Boolean); fromHash();
-}))).catch(() => { $("grid").innerHTML = `<p class="empty">Some caps didn't load. Refresh the page to try again.</p>`; });
+}))).then(() => { done = true; render(); }).catch(() => { $("grid").innerHTML = `<p class="empty">Some caps didn't load. Refresh the page to try again.</p>`; });
 </script>
 </body>
 </html>
