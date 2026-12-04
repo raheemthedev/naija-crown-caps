@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="1,836 bottle caps from drinks sold in Nigeria, browsable by brand.">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Naija Crown Caps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a collector's tray — sticky brand rail on top, caps sit in round wells on a grid */
+:root {
+  --bg: #f3f1ea;
+  --tray: #e8e5da;
+  --well: #fbfaf6;
+  --fg: #1d2420;
+  --muted: #6a716c;
+  --line: #d6d2c4;
+  --accent: #0a7a4a;
+  --accent-ink: #ffffff;
+  --shadow: rgba(29, 36, 32, .14);
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121714; --tray: #19201c; --well: #222a25; --fg: #e9ede9; --muted: #98a29b;
+    --line: #2d3731; --accent: #38c487; --accent-ink: #0b1510; --shadow: rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121714; --tray: #19201c; --well: #222a25; --fg: #e9ede9; --muted: #98a29b;
+  --line: #2d3731; --accent: #38c487; --accent-ink: #0b1510; --shadow: rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1240px; margin: 0 auto; }
+
+header.top { padding-block: 32px 18px; display: grid; gap: 6px; }
+.eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 800 clamp(2rem, 6vw, 3.6rem)/1 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 4px 0 0; max-width: 62ch; }
+.lede b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  padding-block: 10px; border-bottom: 1px solid var(--line); display: grid; gap: 10px;
+}
+.row { display: flex; gap: 10px; align-items: center; }
+.search { flex: 1; min-width: 0; position: relative; }
+.search input {
+  width: 100%; font: inherit; color: var(--fg); background: var(--well);
+  border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px 9px 34px;
+}
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search svg { position: absolute; left: 11px; top: 50%; translate: 0 -50%; color: var(--muted); }
+.count { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.chip {
+  flex: none; font: 500 13px var(--body); color: var(--fg); background: var(--tray);
+  border: 1px solid transparent; border-radius: 99px; padding: 5px 11px; cursor: pointer;
+}
+.chip span { font: 500 11px var(--mono); color: var(--muted); margin-left: 4px; }
+.chip:hover { border-color: var(--line); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.chip[aria-pressed="true"] span { color: var(--accent-ink); opacity: .8; }
+.chip:focus-visible, .cap:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+section.brand { padding-top: 26px; }
+section.brand h2 { font: 800 1.35rem/1.1 var(--display); margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
+section.brand h2 span { font: 500 12px var(--mono); color: var(--muted); }
+.tray {
+  background: var(--tray); border-radius: 18px; padding: 14px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px;
+}
+.cap {
+  all: unset; cursor: pointer; display: grid; gap: 6px; justify-items: center; text-align: center; min-width: 0;
+}
+.cap .well {
+  width: 100%; max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--well);
+  display: grid; place-items: center; box-shadow: inset 0 2px 5px var(--shadow);
+  transition: transform .15s ease;
+}
+.cap img { width: 84%; height: 84%; object-fit: contain; border-radius: 50%; filter: drop-shadow(0 2px 2px var(--shadow)); }
+.cap:hover .well { transform: translateY(-2px) rotate(-4deg); }
+.cap .lbl { font-size: 11px; line-height: 1.3; color: var(--muted); width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.empty, .loading { color: var(--muted); padding: 40px 0; text-align: center; }
+
+dialog {
+  border: none; padding: 0; border-radius: 20px; background: var(--well); color: var(--fg);
+  width: min(440px, calc(100vw - 32px)); box-shadow: 0 20px 60px var(--shadow);
+}
+dialog::backdrop { background: rgba(10, 16, 12, .55); }
+.dlg { display: grid; gap: 14px; padding: 22px; }
+.dlg .big { background: var(--tray); border-radius: 14px; display: grid; place-items: center; padding: 18px; }
+.dlg .big img { width: min(240px, 70vw); aspect-ratio: 1; object-fit: contain; }
+.dlg h3 { font: 800 1.3rem/1.2 var(--display); margin: 0; overflow-wrap: anywhere; }
+.dlg dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13px; }
+.dlg dt { color: var(--muted); font: 500 11px/1.9 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.dlg dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.dlg .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { font: 500 13px var(--body); border-radius: 10px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--fg); text-decoration: none; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.nav { margin-left: auto; display: flex; gap: 6px; }
+
+footer { margin-top: 40px; color: var(--muted); font-size: 12px; max-width: 70ch; }
+footer a { color: inherit; }
+@media (max-width: 520px) {
+  .tray { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 10px; padding: 10px; border-radius: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .cap .well { transition: none; } .cap:hover .well { transform: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Crown cork archive · Nigeria</div>
+    <h1>Naija Crown Caps</h1>
+    <p class="lede"><b id="total">1,836</b> bottle caps from drinks sold in Nigeria: Star, Gulder, Guinness, Maltina, Fanta, Limca and many more. Tap any cap to see it bigger.</p>
+  </header>
+
+  <div class="bar">
+    <div class="row">
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search caps, e.g. Share, stout, malt" autocomplete="off" aria-label="Search caps">
+      </label>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="chips" id="chips" role="toolbar" aria-label="Filter by brand"></div>
+  </div>
+
+  <main id="grid"><p class="loading">Loading caps…</p></main>
+
+  <footer>
+    Cap photos come from the <a href="https://www.bottlecaps.de/index/" target="_blank" rel="noopener">Bottle Cap Index</a> by Gunther Rademacher and the collectors who contribute to it. Each cap's details name the collector. Old and current designs are mixed together. For personal reference only.
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg">
+    <div class="big"><img id="dlg-img" alt=""></div>
+    <h3 id="dlg-title"></h3>
+    <dl id="dlg-meta"></dl>
+    <div class="acts">
+      <a class="btn" id="dlg-orig" target="_blank" rel="noopener">Original photo</a>
+      <div class="nav">
+        <button class="btn" id="prev" aria-label="Previous cap">←</button>
+        <button class="btn" id="next" aria-label="Next cap">→</button>
+        <button class="btn primary" id="close">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const BRANDS = [["Coca-Cola", 318], ["Guinness & Malta Guinness", 187], ["Star", 115], ["Gulder", 92], ["Fanta", 85], ["Maltina", 55], ["Schweppes", 53], ["Mirinda", 44], ["7Up", 43], ["Legend", 39], ["Harp", 36], ["Sprite", 36], ["Limca", 35], ["Pepsi", 35], ["Gold (various)", 28], ["33 Export", 24], ["Lagos Lager", 24], ["Malta (other)", 23], ["Hi-Malt", 22], ["Fayrouz", 21], ["Trophy", 19], ["Grand Malt", 18], ["Maltonic", 17], ["Mountain Dew", 16], ["Maltex", 15], ["Gordon's Spark", 14], ["Premium (various)", 14], ["Dubic Malt", 12], ["Hero", 12], ["More", 12], ["Turbo King", 12], ["Tusk", 11], ["Amstel Malta", 10], ["Krest", 10], ["Orijin", 10], ["Satzenbrau", 10], ["Wilfort", 10], ["Goldberg", 9], ["Kronenbourg", 9], ["Eagle Stout", 7], ["Champion", 6], ["Top", 6], ["Crush", 5], ["Savanna", 5], ["Smirnoff Ice", 5], ["Teem", 5], ["Castle", 3], ["Life", 2], ["Other", 237]];
+const slug = s => "b-" + s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const bySlug = Object.fromEntries(BRANDS.map(([b]) => [slug(b), b]));
+let caps = [], brand = null, q = "", visible = [], cur = -1;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function chips() {
+  const all = `<button class="chip" data-b="" aria-pressed="${!brand}">All<span>${caps.length || 1836}</span></button>`;
+  $("chips").innerHTML = all + BRANDS.map(([b, n]) =>
+    `<button class="chip" data-b="${esc(b)}" aria-pressed="${brand === b}">${esc(b)}<span>${n}</span></button>`).join("");
+}
+function render() {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  visible = caps.filter(c => (!brand || c.b === brand) &&
+    words.every(w => (c.t + " " + c.b + " " + c.p + " " + c.d).toLowerCase().includes(w)));
+  $("count").textContent = `${visible.length.toLocaleString()} caps`;
+  if (!visible.length) { $("grid").innerHTML = caps.length ? `<p class="empty">No caps match “${esc(q)}”. Try a shorter word.</p>` : `<p class="loading">Loading caps…</p>`; return; }
+  const groups = new Map();
+  visible.forEach((c, i) => { if (!groups.has(c.b)) groups.set(c.b, []); groups.get(c.b).push(i); });
+  let html = "";
+  for (const [b, idx] of groups) {
+    html += `<section class="brand" id="${slug(b)}"><h2>${esc(b)}<span>${idx.length}</span></h2><div class="tray">` +
+      idx.map(i => { const c = visible[i];
+        return `<button class="cap" data-i="${i}" title="${esc(c.t)}"><span class="well"><img loading="lazy" src="${c.m}" alt="${esc(c.t)} bottle cap"></span><span class="lbl">${esc(c.t || "Unnamed cap")}</span></button>`;
+      }).join("") + `</div></section>`;
+  }
+  $("grid").innerHTML = html;
+}
+function open(i) {
+  cur = i; const c = visible[i]; if (!c) return;
+  $("dlg-img").src = c.m; $("dlg-img").alt = `${c.t} bottle cap`;
+  $("dlg-title").textContent = c.t || "Unnamed cap";
+  const rows = [["Brand", c.b], ["Producer", c.p], ["Drink", c.d], ["Collector", c.c]].filter(r => r[1]);
+  $("dlg-meta").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  $("dlg-orig").href = c.u;
+  if (!$("dlg").open) $("dlg").showModal();
+}
+function setBrand(b, push = true) {
+  brand = b || null; chips(); render();
+  if (push) { try { history.replaceState(null, "", brand ? "#" + slug(brand) : location.pathname + location.search); } catch (e) {} window.scrollTo({ top: 0 }); }
+}
+function fromHash() { const b = bySlug[location.hash.slice(1)]; setBrand(b || null, false); }
+
+$("chips").addEventListener("click", e => { const t = e.target.closest(".chip"); if (t) setBrand(t.dataset.b); });
+$("grid").addEventListener("click", e => { const t = e.target.closest(".cap"); if (t) open(+t.dataset.i); });
+$("q").addEventListener("input", e => { q = e.target.value; render(); });
+$("close").onclick = () => $("dlg").close();
+$("prev").onclick = () => open((cur - 1 + visible.length) % visible.length);
+$("next").onclick = () => open((cur + 1) % visible.length);
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
+document.addEventListener("keydown", e => { if (!$("dlg").open) return; if (e.key === "ArrowLeft") $("prev").click(); if (e.key === "ArrowRight") $("next").click(); });
+window.addEventListener("hashchange", fromHash);
+
+chips();
+const parts = [];
+Promise.all([1, 2, 3, 4].map((n, k) => fetch(`data/caps-${n}.json`).then(r => r.json()).then(d => {
+  parts[k] = d; caps = parts.flat().filter(Boolean); fromHash();
+}))).catch(() => { $("grid").innerHTML = `<p class="empty">Some caps didn't load. Refresh the page to try again.</p>`; });
+</script>
+</body>
+</html>
